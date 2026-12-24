@@ -1,0 +1,38 @@
+name: Lean verification
+"on": [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check tracked files
+        run: |
+          git grep -nEw 's[o]rry(Ax)?|a[d]mit|a[x]iom' -- '*.lean' && exit 1 || test "$?" -eq 1
+      - name: Install elan
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Build both libraries
+        run: |
+          lake exe cache get
+          lake build CriticalResistance Audit
+      - name: Verify dependencies of every audited declaration
+        shell: bash
+        run: |
+          lake env lean Audit.lean | tee "$RUNNER_TEMP/audit.log"
+          python3 - "$RUNNER_TEMP/audit.log" <<'PY'
+          import re, sys
+          from pathlib import Path
+          log = Path(sys.argv[1]).read_text()
+          source = Path("Audit.lean").read_text()
+          names = re.findall(r"^#check (\S+)", source, re.M)
+          rows = re.findall(r"'([^']+)' depends on axioms: \s*\[([^\]]+)\]", log)
+          assert names and names == [name for name, _ in rows]
+          assert "s" + "orryAx" not in log
+          for name, deps in rows:
+              assert set(deps.split(", ")) <= {"propext", "Classical.choice", "Quot.sound"}, (name, deps)
+          PY
