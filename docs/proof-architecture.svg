@@ -99,7 +99,7 @@
     <text x="710" y="502" text-anchor="middle" class="thm-title">Theorem 2 &amp; Section 7 — General f &amp; Examples</text>
     <text x="710" y="523" text-anchor="middle" class="thm-sub">Perturbed max/min recursions (exponents 1/6, 2/9, 1/3)</text>
     <text x="710" y="542" text-anchor="middle" class="thm-sub">f<tspan baseline-shift="sub" font-size="9.5">θ</tspan> &amp; algebraic families · Hipster coupling &amp; non-convergence</text>
-    <text x="710" y="563" text-anchor="middle" class="thm-file">Critical.Main.theorem_general · BetaRate.lean · Examples.lean</text>
+    <text x="710" y="563" text-anchor="middle" class="thm-file" textLength="390" lengthAdjust="spacingAndGlyphs">Critical.Main.theorem_general · BetaRate.lean · Examples.lean</text>
   </g>
 
   <!-- Arrows -->
